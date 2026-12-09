@@ -80,3 +80,32 @@ folder. Event metadata (UTC timestamp, camera region, detected categories, and
 snapshot path) is stored in
 `%LOCALAPPDATA%\CctvMonitor\detection-events.db`. Select **Open evidence
 folder** in the app to view saved images. There is no cloud upload.
+
+## Separate motion alert app
+
+The repository also contains `MotionMonitor.App`, a separate Windows desktop
+application that uses frame-to-frame motion detection instead of an ONNX model.
+It reuses the same window capture and camera-region workflow as the object
+detector.
+
+Run it from the repository root:
+
+```powershell
+dotnet run --project .\src\MotionMonitor.App\MotionMonitor.App.csproj
+```
+
+Capture the iVMS-4200 window, add camera regions, and choose **Start
+monitoring**. The first frame for each region establishes its background.
+Later frames compare against that background. Use **Sensitivity** to adjust
+how much pixel change is required, and use **Scan interval** to set the time
+between captures.
+
+Enable **On-screen alerts** to show a top-most alert window containing a photo
+of the changed area. The alert is optional and can be disabled without stopping
+motion monitoring. **Alert cooldown** prevents repeated alerts for the same
+continuous activity.
+
+Motion evidence is saved locally under
+`%LOCALAPPDATA%\CctvMonitor\motion-captures\YYYY-MM-DD\HH`, and event metadata
+is stored in `%LOCALAPPDATA%\CctvMonitor\motion-events.db`. Select **Open
+evidence folder** to view the saved motion photos.

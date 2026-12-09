@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/CctvMonitor.App/CctvMonitor.App.csproj" />
+    <Project Path="src/MotionMonitor.App/MotionMonitor.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CctvMonitor.App.Tests/CctvMonitor.App.Tests.csproj" />
+    <Project Path="tests/MotionMonitor.App.Tests/MotionMonitor.App.Tests.csproj" />
   </Folder>
 </Solution>
