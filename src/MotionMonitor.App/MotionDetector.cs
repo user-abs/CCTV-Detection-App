@@ -5,21 +5,28 @@ namespace CctvMonitor.App;
 
 internal sealed class MotionDetector
 {
-    private readonly Dictionary<string, FrameReference> _references = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, RegionState> _references = new(StringComparer.Ordinal);
 
     public MotionResult Update(string regionName, Bitmap currentFrame, int sensitivity)
     {
         var current = ReadFrame(currentFrame);
-        if (!_references.TryGetValue(regionName, out var reference) ||
-            reference.Width != current.Width ||
-            reference.Height != current.Height)
+        if (!_references.TryGetValue(regionName, out var state) ||
+            state.Frame.Width != current.Width ||
+            state.Frame.Height != current.Height)
         {
-            _references[regionName] = current;
+            _references[regionName] = new RegionState(current, new MotionDetectionState());
+            return MotionResult.None;
+        }
+
+        if (state.DetectionState.IsSuppressionActive)
+        {
+            state.DetectionState.Filter(MotionResult.None);
+            _references[regionName] = new RegionState(current, state.DetectionState);
             return MotionResult.None;
         }
 
         var result = MotionFrameComparer.Compare(
-            reference.Pixels,
+            state.Frame.Pixels,
             current.Pixels,
             current.Width,
             current.Height,
@@ -28,7 +35,8 @@ internal sealed class MotionDetector
             sensitivity,
             currentFrame.Width,
             currentFrame.Height);
-        _references[regionName] = current;
+        result = state.DetectionState.Filter(result);
+        _references[regionName] = new RegionState(current, state.DetectionState);
         return result;
     }
 
@@ -98,6 +106,10 @@ internal sealed class MotionDetector
 
         return new FrameReference(sampleWidth, sampleHeight, stepX, stepY, pixels);
     }
+
+    private sealed record RegionState(
+        FrameReference Frame,
+        MotionDetectionState DetectionState);
 
     private sealed record FrameReference(
         int Width,

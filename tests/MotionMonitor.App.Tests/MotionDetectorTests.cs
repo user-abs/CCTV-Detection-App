@@ -1,3 +1,4 @@
+using System.Drawing;
 using CctvMonitor.App;
 using Xunit;
 
@@ -48,6 +49,19 @@ public sealed class MotionDetectorTests
         var result = Compare(firstFrame, secondFrame);
 
         Assert.False(result.Detected);
+    }
+
+    [Fact]
+    public void StreamRefreshSuppressesTwoFollowingFrames()
+    {
+        var state = new MotionDetectionState();
+        var refresh = new MotionResult(true, 70f, Rectangle.Empty);
+        var normalMotion = new MotionResult(true, 10f, Rectangle.Empty);
+
+        Assert.False(state.Filter(refresh).Detected);
+        Assert.False(state.Filter(normalMotion).Detected);
+        Assert.False(state.Filter(normalMotion).Detected);
+        Assert.True(state.Filter(normalMotion).Detected);
     }
 
     private const int Width = 120;
