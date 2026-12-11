@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../../src/MotionMonitor.App/MotionDetectionState.cs" Link="MotionDetectionState.cs" />
     <Compile Include="../../src/MotionMonitor.App/MotionFrameComparer.cs" Link="MotionFrameComparer.cs" />
   </ItemGroup>
 
